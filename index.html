@@ -78,3 +78,10 @@ for(let k of ['추첨 및 운영자 선정 · 12월 27일 발표 · 전체 경�
 function checkEnd(){let closed=Date.now()>=Date.parse('2026-12-26T00:00:00+09:00');if(closed){for(let b of document.querySelectorAll('.primary-orn,.reward-cta,#form [type=submit]')){b.disabled=true;b.textContent=tr('이벤트가 종료되었습니다.')}}}checkEnd();setInterval(checkEnd,10000);setTimeout(()=>{if(!$('scene').classList.contains('three')){$('scene').classList.add('fallback');render()}},5000);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!letter.hidden)reset()});
 Object.assign(translations,{'사진 변경':['사진 변경','Change photo','写真を変更','更换图片'],'드래그하여 위치 조절 · 휠 또는 두 손가락으로 확대·축소':['드래그하여 위치 조절 · 휠 또는 두 손가락으로 확대·축소','Drag to move · Scroll or pinch to zoom','ドラッグで移動・ホイールまたはピンチで拡大縮小','拖动调整位置 · 滚轮或双指缩放']});localize();
 </script><style>#cropControls{display:flex;flex-direction:column;align-items:center;gap:8px}#cropControls[hidden]{display:none}#cropControls .replacePhoto{display:inline-flex;align-items:center;gap:7px;order:-1;align-self:flex-end;padding:7px 12px}#cropSource{width:100%;max-width:280px;overflow:hidden;user-select:none;margin:4px auto}#cropGuide{box-shadow:0 0 0 999px #0005;will-change:left,top,width,height} .cropHint{font-size:12px;text-align:center;margin:4px 0;color:#e1d2b5}#preview .frame img{will-change:transform}</style><style>#letter .viewArt{touch-action:pan-y;cursor:default;overflow:visible}#letter .viewArt img{width:100%;height:auto;object-fit:contain;transform:none!important;cursor:default}#letter .viewBody{touch-action:pan-y}</style><style>.letter .viewPaper{font-size:clamp(20px,4.5vw,25px);font-weight:400;line-height:1.65}.letter .viewPaper p{font:inherit;text-align:right}</style></html>
+
+<style id="ornament-square-v1010">
+/* Keep the tree photo aperture square, independently of the caption. */
+.orn .frame.photo{box-sizing:border-box;width:100%;height:100%;aspect-ratio:1/1;padding:3px;border:0;overflow:hidden;}
+.orn .frame.photo img{width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+.orn .mark{box-sizing:border-box;top:100%;bottom:auto;padding:1px 2px;line-height:1.2;font-size:clamp(7px,.8vw,10px);}
+</style>
