@@ -9,16 +9,19 @@ for(let j=0;j<15;j++){let y=.65+j*.32,r=1.95*(1-j/16);let n=14-Math.floor(j/3);f
 const bulbmat=new T.MeshBasicMaterial({color:0xffd18a});const bulbgeo=new T.SphereGeometry(.035,8,6);for(let i=0;i<145;i++){let y=.7+rand()*4.35,a=rand()*Math.PI*2,r=1.96*(1-(y-.65)/5.12);let b=new T.Mesh(bulbgeo,bulbmat);b.position.set(Math.cos(a)*r,y,Math.sin(a)*r);tree.add(b)}
 let star=new T.Shape();for(let i=0;i<10;i++){let a=Math.PI/2+i*Math.PI/5,r=i%2?.14:.32;let x=Math.cos(a)*r,y=Math.sin(a)*r;i?star.lineTo(x,y):star.moveTo(x,y)}star.closePath();let top=new T.Mesh(new T.ExtrudeGeometry(star,{depth:.07,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:1}),new T.MeshStandardMaterial({color:0xf9cf75,metalness:.55,roughness:.3,emissive:0x77501a}));top.position.y=5.35;tree.add(top);
 let angle=0,targetAngle=0,zoom3=1,targetZoom=1,look=2.7,targetLook=2.7,pan=0,targetPan=0;
-const cv=renderer.domElement, pointers=new Map();cv.style.touchAction='none';
+const cv=renderer.domElement, pointers=new Map();cv.style.touchAction='none';host.style.touchAction='none';
+let suppressUntil=0, travelled=0;
+const eligible=e=>e.target===cv||!!e.target.closest('#world,#ornaments,.orn');
+host.addEventListener('click',e=>{if(performance.now()<suppressUntil&&eligible(e)){e.preventDefault();e.stopImmediatePropagation()}},true);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function bounds(){if(targetZoom<=1.01){targetPan=0;targetLook=2.7;return}targetPan=clamp(targetPan,-2.2,2.2);targetLook=clamp(targetLook,.25,5.5)}
 function move(dx,dy){const dist=(camera.aspect<.75?11.8:9.6)/targetZoom;const unit=2*dist*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);targetPan-=dx*unit;targetLook+=dy*unit;bounds()}
 function zoom(z){targetZoom=clamp(z,1,2.6);bounds()}
 function pair(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
-cv.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;const before=pointers.size===2?pair():null;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(before){const after=pair();if(before.d>0)zoom(targetZoom*after.d/before.d);return}if(pointers.size!==1)return;const dx=e.clientX-old.x,dy=e.clientY-old.y;if(targetZoom>1.01&&!e.shiftKey)move(dx,dy);else targetAngle+=dx*.012});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(event,e=>pointers.delete(e.pointerId));
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom(targetZoom*Math.exp(-e.deltaY*(e.deltaMode===1?16:1)*.001))},{passive:false});
+host.addEventListener('pointerdown',e=>{if(!eligible(e)||(e.pointerType==='mouse'&&e.button!==0))return;if(!pointers.size)travelled=0;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>1){travelled=10;suppressUntil=performance.now()+700}if(e.target===cv)cv.setPointerCapture(e.pointerId)},true);
+window.addEventListener('pointermove',e=>{const old=pointers.get(e.pointerId);if(!old)return;const before=pointers.size===2?pair():null;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(before){const after=pair();if(before.d>0)zoom(targetZoom*after.d/before.d);suppressUntil=performance.now()+700;return}if(pointers.size!==1)return;const dx=e.clientX-old.x,dy=e.clientY-old.y;travelled+=Math.hypot(dx,dy);if(travelled<5)return;suppressUntil=performance.now()+500;if(targetZoom>1.01&&!e.shiftKey)move(dx,dy);else targetAngle+=dx*.012},true);
+for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{if(!pointers.has(e.pointerId))return;if(travelled>=5)suppressUntil=performance.now()+500;pointers.delete(e.pointerId)},true);
+host.addEventListener('wheel',e=>{if(!eligible(e))return;e.preventDefault();zoom(targetZoom*Math.exp(-e.deltaY*(e.deltaMode===1?16:1)*.001))},{passive:false});
 const loc=i=>{let y=.85+(i%12)*.32,a=i*2.399963,r=1.99*(1-(y-.65)/5.12)+.13;return new T.Vector3(Math.sin(a)*r,y,Math.cos(a)*r)};
 const oldFocus=focusItem,oldReset=reset;window.focusItem=function(i){oldFocus(i);let p=loc(i);let a=Math.atan2(p.x,p.z);targetAngle=a+Math.round((angle-a)/(Math.PI*2))*Math.PI*2;targetLook=p.y;targetPan=0;targetZoom=2.1};window.reset=function(){oldReset();targetZoom=1;targetLook=2.7;targetPan=0};
 function resize(){let w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
