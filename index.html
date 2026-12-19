@@ -184,4 +184,19 @@ function restoreDetailOrigin(){let r=detailReturn;detailReturn=null;detailScope=
 function navigateDetail(delta){if(letter.hidden||letter.classList.contains('closing'))return;let ids=detailIds();if(ids.length<2)return;let n=ids.indexOf(items[selected]?.id);let i=items.findIndex(o=>o.id===ids[(n+delta+ids.length)%ids.length]);if(i<0)return;selected=i;swipe=null;flipScroll={id:items[i].id,front:0,back:0};showOrnament(items[i],false);letter.scrollTop=0}
 const showWithNavigation=showOrnament;showOrnament=function(o,back){showWithNavigation(o,back);updateDetailNav()};
 document.addEventListener('keydown',e=>{if(letter.hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();navigateDetail(e.key==='ArrowLeft'?-1:1)}});localize();
+</script><style>
+/* Stable artwork viewer: only the content changes, never the sheet dimensions. */
+#letter:not([hidden]){display:flex;flex-direction:column;box-sizing:border-box;height:min(720px,85vh);height:min(720px,85dvh);max-height:85dvh;overflow:hidden;gap:0}
+#letter .viewHeader{flex:0 0 58px;position:relative;top:auto}
+#letter .detailNav{flex:0 0 auto;position:relative;top:auto}
+#letter .viewBody{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:4px;padding:8px 0;box-sizing:border-box}
+#letter .viewArt{flex:1 1 0;min-height:0;width:100%;height:auto;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#26392f;border-radius:5px}
+#letter .viewArt img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center}
+#letter .viewPaper{flex:1 0 auto;min-height:100%;box-sizing:border-box;margin:0;overflow-wrap:anywhere}
+#letter .flipBtn,#letter .actions,#letter .viewBody + button + div{flex-shrink:0}
+#letter .actions{min-height:44px}
+@media(max-height:480px){#letter:not([hidden]){height:92dvh;max-height:92dvh;padding-top:10px;padding-bottom:8px}#letter .viewHeader{flex-basis:48px;margin-top:-10px}#letter .flipBtn{margin:3px auto}}
+</style><script>
+// Keep scroll positions on the content pane rather than the fixed sheet.
+flipView=function(){const o=items[selected];if(!o)return;if(flipScroll.id!==o.id)flipScroll={id:o.id,front:0,back:0};const pane=letter.querySelector('.viewBody');flipScroll[viewBack?'back':'front']=pane?.scrollTop||0;showOrnament(o,!viewBack);const next=letter.querySelector('.viewBody');if(next)next.scrollTop=flipScroll[viewBack?'back':'front']||0;};
 </script></body></html>
